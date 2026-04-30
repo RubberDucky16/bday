@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --burgundy: #800020;
+            --burgundy-light: #a04060;
+            --burgundy-dark: #4a0012;
+            --gold: #ffd700;
+            --cream: #fffdd0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--burgundy-dark);
+            color: var(--cream);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--burgundy-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--burgundy);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--burgundy-light);
+        }
+
+        /* Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Vinyl Player */
+        .vinyl-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: #111;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vinyl-record {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at center, #333 2%, transparent 3%),
+                repeating-radial-gradient(#222 0, #222 2px, #111 3px, #111 4px);
+            position: relative;
+            animation: spin 4s linear infinite;
+            animation-play-state: paused;
+            box-shadow: 0 0 0 2px #333;
+        }
+
+        .vinyl-record.playing {
+            animation-play-state: running;
+        }
+
+        .vinyl-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: var(--burgundy);
+            border-radius: 50%;
+            border: 4px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            overflow: hidden;
+        }
+        
+        .vinyl-label img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tonearm {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            width: 100px;
+            height: 10px;
+            background: #silver;
+            background: linear-gradient(90deg, #ccc, #888);
+            transform-origin: right center;
+            transform: rotate(30deg);
+            border-radius: 5px;
+            transition: transform 0.5s ease;
+            z-index: 10;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .tonearm::after {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: -5px;
+            width: 20px;
+            height: 20px;
+            background: #555;
+            border-radius: 50%;
+        }
+
+        .tonearm.playing {
+            transform: rotate(5deg);
+            transform: rotate(-15deg);
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Photo Hover Effects */
+        .photo-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .photo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+
+        /* Letter Styling */
+        .letter-paper {
+            background: #fff;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: rotate(-1deg);
+            transition: transform 0.3s ease;
+        }
+        .letter-paper:hover {
+            transform: rotate(0deg) scale(1.01);
+        }
+
+        /* Play Button Pulse */
+        .play-btn-pulse {
+            animation: pulse-gold 2s infinite;
+        }
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- SECTION 1: HERO / FRONT PAGE -->
+    <section class="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4 py-20">
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-20">
+            <div class="absolute top-10 left-10 w-64 h-64 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+            <div class="absolute top-10 right-10 w-64 h-64 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
+            <div class="absolute -bottom-8 left-20 w-64 h-64 bg-red-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
+        </div>
+
+        <div class="text-center mb-12 fade-in-up">
+            <h2 class="text-2xl md:text-3xl text-yellow-400 tracking-widest uppercase mb-4 font-bold">Celebrating You!</h2>
+            <h1 class="text-6xl md:text-8xl font-bold text-white mb-6 drop-shadow-lg">Happy Birthday</h1>
+            <p class="text-xl md:text-2xl text-pink-200 italic">On this day, May 2, 2026</p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-6 md:gap-10 w-full max-w-5xl fade-in-up" style="transition-delay: 200ms;">
+            <!-- GIF 1 -->
+            <div class="w-40 h-40 md:w-56 md:h-56 rounded-2xl overflow-hidden border-4 border-yellow-500/30 shadow-2xl transform hover:scale-105 transition duration-300 bg-black">
+                <img src="b1.gif" alt="Birthday Moment 1" class="w-full h-full object-cover">
+            </div>
+            <!-- GIF 2 -->
+            <div class="w-40 h-40 md:w-56 md:h-56 rounded-2xl overflow-hidden border-4 border-yellow-500/30 shadow-2xl transform hover:scale-105 transition duration-300 bg-black mt-8 md:mt-0">
+                <img src="b2.gif" alt="Birthday Moment 2" class="w-full h-full object-cover">
+            </div>
+            <!-- GIF 3 -->
+            <div class="w-40 h-40 md:w-56 md:h-56 rounded-2xl overflow-hidden border-4 border-yellow-500/30 shadow-2xl transform hover:scale-105 transition duration-300 bg-white">
+                <img src="b3.gif" alt="Birthday Moment 3" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 animate-bounce">
+            <svg class="w-8 h-8 text-white opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- SECTION 2: PICTURE GALLERY -->
+    <section class="min-h-screen flex flex-col items-center justify-center py-20 px-4 bg-gradient-to-b from-[#4a0012] to-[#2a000a]">
+        <div class="text-center mb-16 fade-in-up">
+            <h2 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-4">Beautiful Memories</h2>
+            <div class="h-1 w-24 bg-yellow-500 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
+            <!-- Pic 1 -->
+            <div class="photo-card rounded-xl overflow-hidden aspect-video relative group fade-in-up">
+                <img src="1.jpg" alt="Memory 1" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
+                    <p class="text-white font-serif italic text-lg">A moment to remember</p>
+                </div>
+            </div>
+            <!-- Pic 2 -->
+            <div class="photo-card rounded-xl overflow-hidden aspect-video relative group fade-in-up md:mt-12">
+                <img src="2.jpg" alt="Memory 2" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
+                    <p class="text-white font-serif italic text-lg">Pure joy</p>
+                </div>
+            </div>
+            <!-- Pic 3 -->
+            <div class="photo-card rounded-xl overflow-hidden aspect-video relative group fade-in-up">
+                <img src="3.jpg" alt="Memory 3" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
+                    <p class="text-white font-serif italic text-lg">Smiles and laughter</p>
+                </div>
+            </div>
+            <!-- Pic 4 -->
+            <div class="photo-card rounded-xl overflow-hidden aspect-video relative group fade-in-up md:mt-12">
+                <img src="4.jpg" alt="Memory 4" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
+                    <p class="text-white font-serif italic text-lg">Forever cherished</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: SONG / VINYL PLAYER -->
+    <section class="min-h-screen flex flex-col items-center justify-center py-20 px-4 relative bg-[#2a000a]">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-20"></div>
+        
+        <div class="text-center mb-12 fade-in-up">
+            <h2 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-4">A Song For You</h2>
+            <p class="text-pink-200 text-lg">Press play to listen</p>
+            <br> <br>
+        </div>
+
+        <div class="relative fade-in-up">
+            <!-- Vinyl Player Component -->
+            <div class="vinyl-container mb-12">
+                <div class="tonearm" id="tonearm"></div>
+                <div class="vinyl-record" id="vinyl">
+                    <div class="vinyl-label">
+                        <!-- Fallback text if image missing, or use img tag for custom label -->
+                        <img src="assets/vinyl.png" onerror="this.style.display='none'" alt="Label">
+                        <span class="pointer-events-none absolute inset-0 flex items-center justify-center p-2" id="vinyl-fallback-text">Happy<br>Birthday</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex justify-center items-center gap-6">
+                <button id="playBtn" class="play-btn-pulse bg-yellow-500 hover:bg-yellow-400 text-red-900 rounded-full p-6 transition transform hover:scale-110 focus:outline-none shadow-lg border-4 border-yellow-600">
+                    <svg id="playIcon" class="w-10 h-10 ml-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                    </svg>
+                    <svg id="pauseIcon" class="w-10 h-10 hidden" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Audio Element -->
+            <audio id="audioPlayer" src="HBDDD.m4a" preload="auto"></audio>
+            
+            <!-- Visualizer Bars (Decorative) -->
+            <div class="flex justify-center items-end gap-1 h-12 mt-8 opacity-50" id="visualizer">
+                <div class="w-2 bg-yellow-500 rounded-t-sm animate-[bounce_1s_infinite] h-4"></div>
+                <div class="w-2 bg-yellow-500 rounded-t-sm animate-[bounce_1.2s_infinite] h-8"></div>
+                <div class="w-2 bg-yellow-500 rounded-t-sm animate-[bounce_0.8s_infinite] h-6"></div>
+                <div class="w-2 bg-yellow-500 rounded-t-sm animate-[bounce_1.1s_infinite] h-10"></div>
+                <div class="w-2 bg-yellow-500 rounded-t-sm animate-[bounce_0.9s_infinite] h-5"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: LETTER -->
+    <section class="min-h-screen flex flex-col items-center justify-center py-20 px-4 bg-[#1a0005]">
+        <div class="max-w-2xl w-full fade-in-up">
+            <div class="letter-paper p-8 md:p-12 rounded-sm relative">
+                <!-- Decorative Tape -->
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-yellow-200/80 rotate-1 shadow-sm"></div>
+                
+                <div class="border-2 border-dashed border-gray-300 p-6 md:p-10 rounded-sm">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-serif text-red-900 mb-2">To My Dearest Angelica,</h2>
+                        <div class="text-yellow-600 text-xl">✦ ✦ ✦</div>
+                    </div>
+                    
+                    <div class="font-serif text-gray-800 leading-relaxed text-lg space-y-6">
+                        <p>
+                            Happy Birthday, my love.
+                        </p>
+                        <p class="text-right mt-10 italic text-red-800 font-bold">
+                            Love,<br>
+                            Carmela
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Wax Seal Decoration -->
+                <div class="absolute -bottom-6 -right-6 w-20 h-20 bg-red-800 rounded-full shadow-lg flex items-center justify-center border-4 border-red-900 transform rotate-12">
+                    <div class="text-yellow-500 text-2xl">❤</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="mt-20 text-center text-pink-300/50 text-sm">
+  
+        </footer>
+    </section>
+
+    <script>
+        // --- Scroll Animations ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // --- Music Player Logic ---
+        const playBtn = document.getElementById('playBtn');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const vinyl = document.getElementById('vinyl');
+        const tonearm = document.getElementById('tonearm');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const visualizer = document.getElementById('visualizer');
+
+        let isPlaying = false;
+
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audioPlayer.pause();
+                vinyl.classList.remove('playing');
+                tonearm.classList.remove('playing');
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                playBtn.classList.add('play-btn-pulse');
+                visualizer.style.opacity = '0.5';
+            } else {
+                audioPlayer.play().catch(e => console.error("Audio play failed:", e));
+                vinyl.classList.add('playing');
+                tonearm.classList.add('playing');
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                playBtn.classList.remove('play-btn-pulse');
+                visualizer.style.opacity = '1';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            isPlaying = false;
+            vinyl.classList.remove('playing');
+            tonearm.classList.remove('playing');
+            playIcon.classList.remove('hidden');
+            pauseIcon.classList.add('hidden');
+            playBtn.classList.add('play-btn-pulse');
+            visualizer.style.opacity = '0.5';
+        });
+
+        // --- Confetti Effect ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#FFD700', '#FF69B4', '#FF1493', '#FFFFFF', '#800020'];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 8 + 2;
+                this.speedY = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 5 - 2.5;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) {
+                    this.y = -10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function initConfetti() {
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        initConfetti();
+        animateConfetti();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
